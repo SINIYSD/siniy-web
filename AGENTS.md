@@ -10,3 +10,5 @@
 - En material POP, priorizar los llaveros metálicos sublimables; excluir la línea Cromo y cuero. No publicar disponibilidad, precios o condiciones no confirmados.
 - Mantener cotizaciones bajo pedido con validación de cantidades, medidas, diseño, disponibilidad y plazo; solicitar aprobación de arte y condiciones antes de producción.
 - Mantener en funcionamiento las rutas de pagos, portafolio, servicios complementarios y tarjetas de clientes; no incluir información financiera interna en este repositorio público.
+
+- Alojamiento de imágenes POP: utilizar exclusivamente rutas locales de /recursos/pop/ en la web pública; nunca enlazar directamente a la tienda o CDN del proveedor. Cuando falte una fotografía, usar una imagen local identificada como pendiente hasta obtener la referencia correcta.
