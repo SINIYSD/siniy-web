@@ -5,3 +5,8 @@
 - No publicar promociones, descuentos, precios ni vigencias inventadas. Cuando no haya promociones activas, ambas páginas deben mostrar el estado sin ofertas.
 - Usar fechas ISO 8601 con zona horaria de Colombia (-05:00) para las promociones con vigencia definida. No mantener ofertas vencidas visibles.
 - Preservar la identidad visual SINIY, usar `/logoblancosiniy.png` y no modificar la carpeta `tarjeta` (tarjetas de clientes).
+
+- Priorizar comercialmente litografía, stickers y POP sublimable; los servicios digitales quedan como complementarios. La navegación principal y las páginas de productos deben guiar a /cotizar/.
+- En material POP, priorizar los llaveros metálicos sublimables; excluir la línea Cromo y cuero. No publicar disponibilidad, precios o condiciones no confirmados.
+- Mantener cotizaciones bajo pedido con validación de cantidades, medidas, diseño, disponibilidad y plazo; solicitar aprobación de arte y condiciones antes de producción.
+- Mantener en funcionamiento las rutas de pagos, portafolio, servicios complementarios y tarjetas de clientes; no incluir información financiera interna en este repositorio público.
