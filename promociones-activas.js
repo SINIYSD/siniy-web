@@ -5,7 +5,7 @@
  * price e image opcionales; image debe ser una ruta absoluta del sitio.
  * startsAt/endsAt: ISO 8601 con zona -05:00, opcionales. active debe ser true.
  */
-const SINIY_PROMOTIONS = [];
+const SINIY_PROMOTIONS = [{ title:"Navidad corporativa SINIY", description:"Regalos personalizados para empleados y clientes: llaveros metálicos, mugs, termos y kits empresariales. Cotizaciones por volumen.", price:"Mug blanco desde $11.000/und. (48+ unidades; sujeto a confirmación)", active:true, href:"/material-pop/?utm_source=web&utm_medium=owned&utm_campaign=navidad_empresarial" }];
 (function () {
   const section = document.querySelector("[data-promotions]");
   if (!section) return;
@@ -23,7 +23,7 @@ const SINIY_PROMOTIONS = [];
     if (p.price) body.append(element("strong", p.price, "offer-price"));
     if (p.endsAt) body.append(element("p", "Válida hasta " + new Date(p.endsAt).toLocaleDateString("es-CO", {timeZone:"America/Bogota"}), "fine"));
     const link = element("a", "Quiero esta promoción", "btn lime");
-    link.href = "https://wa.me/573237028814?text=" + encodeURIComponent("Hola SINIY, quiero información sobre la promoción: " + p.title);
+    link.href = p.href && p.href.startsWith("/") && !p.href.startsWith("//") ? p.href : "https://wa.me/573237028814?text=" + encodeURIComponent("Hola SINIY, quiero información sobre la promoción: " + p.title);
     body.append(link); card.append(body); grid.append(card);
   });
   section.replaceChildren(grid);
