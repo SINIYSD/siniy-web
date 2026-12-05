@@ -1,0 +1,14 @@
+/* Barra de anuncios navideña SINIY. Componente compartido, fuera de /tarjeta/. */
+.siniy-xmas-bar{box-sizing:border-box;width:100%;min-width:0;flex:0 0 auto;grid-column:1/-1;background:#c6fa32;color:#111820;overflow:hidden;position:relative;z-index:2;font-family:Manrope,Arial,sans-serif;font-size:14px;font-weight:800;line-height:1.25;text-align:left}
+.siniy-xmas-bar .siniy-xmas-link{display:block;color:#111820!important;background:transparent!important;text-decoration:none!important;overflow:hidden;min-height:42px;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+.siniy-xmas-bar .siniy-xmas-track{display:flex;width:max-content;min-width:max-content;animation:siniy-xmas-scroll 34s linear infinite;will-change:transform}
+.siniy-xmas-bar .siniy-xmas-group{display:flex;align-items:center;flex:0 0 auto;white-space:nowrap;min-height:42px}
+.siniy-xmas-bar .siniy-xmas-group>span{display:inline-flex;align-items:center;padding:0 28px;white-space:nowrap;letter-spacing:.01em}
+.siniy-xmas-bar .siniy-xmas-group>span:after{content:"✦";margin-left:56px;font-size:10px;color:#1b38d0}
+.siniy-xmas-bar:hover .siniy-xmas-track,.siniy-xmas-bar:focus-within .siniy-xmas-track{animation-play-state:paused}
+.siniy-xmas-bar .siniy-xmas-link:focus-visible{outline:2px solid #172bc8;outline-offset:-3px}
+.siniy-xmas-bar .siniy-xmas-static{display:none}
+@keyframes siniy-xmas-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(max-width:600px){.siniy-xmas-bar{font-size:13px}.siniy-xmas-bar .siniy-xmas-group>span{padding:0 18px}.siniy-xmas-bar .siniy-xmas-group>span:after{margin-left:36px}}
+@media(prefers-reduced-motion:reduce){.siniy-xmas-bar .siniy-xmas-track{display:none;animation:none}.siniy-xmas-bar .siniy-xmas-static{display:block;text-align:center;padding:12px 16px}}
+.siniy-xmas-bar[data-placement="centered-page"]{position:absolute;top:0;left:0;right:0}
