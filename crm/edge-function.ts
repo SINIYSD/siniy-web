@@ -54,8 +54,20 @@ Deno.serve(async req=>{
  const [ticket]=await sql`insert into crm.archive_tickets(account_id,actor,digest) values(${b.account_id}::uuid,${user.id}::uuid,${r.digest}) returning token`;
  return new Response(bytes,{headers:{...headers,"Content-Type":"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","Content-Disposition":"attachment; filename=SINIY-CRM-respaldo.xlsx","X-Archive-Ticket":ticket.token}});}
  if(action==="archive"){if(!okId(b.account_id)||!okId(b.ticket)||b.confirmation!=="ARCHIVAR")throw Error("confirmation_required");const [r]=await sql`select crm.archive_account(${b.account_id}::uuid,${b.ticket}::uuid,${user.id}::uuid) as archived`;return json(r);}
+ if(action==="import_alegra"){
+ const rows=b.rows;if(!Array.isArray(rows)||rows.length<1||rows.length>50)throw Error("invalid_import");
+ const normalized=rows.map(r=>{
+ const alegra_id=clean(r.alegra_id,100),name=clean(r.name),invoice_id=clean(r.invoice_id,100);
+ if(!alegra_id||!name)throw Error("invalid_import");
+ const out:any={alegra_id,name,phone:clean(r.phone,80),email:clean(r.email),invoice_id,invoice_number:clean(r.invoice_number,100),description:clean(r.description,3000),status:clean(r.status,20),as_of:clean(r.as_of,10),total_cents:null,balance_cents:null};
+ if(invoice_id){if(!["open","closed"].includes(out.status)||r.total_cents===""||r.balance_cents===""||r.total_cents==null||r.balance_cents==null)throw Error("invalid_import");out.total_cents=cents(r.total_cents);out.balance_cents=cents(r.balance_cents);if(out.balance_cents>out.total_cents||!/^\\d{4}-\\d{2}-\\d{2}$/.test(out.as_of))throw Error("invalid_import");}
+ return out;
+ });
+ const [r]=await sql`select crm.import_alegra(${JSON.stringify(normalized)}::jsonb,${user.id}::uuid) as result`;
+ return json(r.result);
+ }
  if(action==="alegra_invoices"){const start=Math.max(0,Math.min(100000,Number(b.start)||0));const raw=await alegra("invoices?limit=30&start="+start+"&order_direction=DESC&order_field=id");const list=Array.isArray(raw)?raw:raw.data;if(!Array.isArray(list))throw Error("alegra_response");return json(list.map(i=>({id:i.id,number:i.numberTemplate?.fullNumber??i.numberTemplate?.number??i.id,client:i.client?.name??"",date:i.date,status:i.status,total:i.total,balance:i.balance})));}
  if(action==="alegra_contacts"){const q=encodeURIComponent(clean(b.query,100));const raw=await alegra("contacts?limit=30&type=client&query="+q);const list=Array.isArray(raw)?raw:raw.data;if(!Array.isArray(list))throw Error("alegra_response");return json(list.map(i=>({id:String(i.id),name:i.name,phone:i.phonePrimary??"",email:i.email??""})));}
  return json({error:"unknown_action"},400);
- }catch(e){const m=String(e?.message||"");const allowed=["invalid_amount","invalid_id","name_required","description_required","invalid_payment","invalid_payment_amount","unsettled_account","backup_required","backup_outdated","backup_too_large","backup_failed","confirmation_required","account_not_found","alegra_not_configured","alegra_unavailable","alegra_response"];const code=allowed.find(x=>m.includes(x));return json({error:code||"operation_failed"},code?400:500);}
+ }catch(e){const m=String(e?.message||"");const allowed=["invalid_amount","invalid_id","name_required","description_required","invalid_payment","invalid_payment_amount","unsettled_account","backup_required","backup_outdated","backup_too_large","backup_failed","confirmation_required","account_not_found","alegra_not_configured","alegra_unavailable","alegra_response","invalid_import"];const code=allowed.find(x=>m.includes(x));return json({error:code||"operation_failed"},code?400:500);}
 });
