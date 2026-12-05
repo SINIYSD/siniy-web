@@ -61,10 +61,19 @@ create function crm.snapshot() returns jsonb language sql stable set search_path
  'payments',coalesce((select jsonb_agg(to_jsonb(p) order by p.id) from crm.payments p),'[]'::jsonb),
  'archive_log',coalesce((select jsonb_agg(to_jsonb(x) order by x.account_id) from crm.archived_accounts x),'[]'::jsonb));
 $$;
-create function crm.archive_account(p_id uuid,p_digest text,p_actor uuid) returns boolean language plpgsql set search_path='' as $$
- declare v_account crm.accounts%rowtype; v_paid bigint;
+create table crm.archive_tickets (
+ token uuid primary key default gen_random_uuid(),
+ account_id uuid not null,
+ actor uuid not null,
+ digest text not null,
+ expires_at timestamptz not null default now()+interval '15 minutes'
+);
+create function crm.archive_account(p_id uuid,p_token uuid,p_actor uuid) returns boolean language plpgsql set search_path='' as $$
+ declare v_account crm.accounts%rowtype; v_paid bigint; p_digest text;
  begin
  lock table crm.clients,crm.accounts,crm.payments,crm.archived_accounts in share row exclusive mode;
+ select digest into p_digest from crm.archive_tickets where token=p_token and account_id=p_id and actor=p_actor and expires_at>now() for update;
+ if not found then raise exception 'backup_required'; end if;
  if md5(crm.snapshot()::text)<>p_digest then raise exception 'backup_outdated'; end if;
  select * into v_account from crm.accounts where id=p_id;
  if not found then raise exception 'account_not_found'; end if;
@@ -72,6 +81,7 @@ create function crm.archive_account(p_id uuid,p_digest text,p_actor uuid) return
  if v_paid<>v_account.total_cents then raise exception 'unsettled_account'; end if;
  insert into crm.archived_accounts(account_id,invoice_id,order_id,backup_digest,archived_by) values(p_id,v_account.invoice_id,v_account.order_id,p_digest,p_actor);
  delete from crm.accounts where id=p_id;
+ delete from crm.archive_tickets where token=p_token;
  return true;
  end; $$;
 commit;
